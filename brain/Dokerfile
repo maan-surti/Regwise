@@ -1,0 +1,20 @@
+FROM python:3.9-slim
+
+WORKDIR /app
+
+# Install dependencies
+COPY ./redtape-engine/requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# COPY SHARED LIBRARY (Crucial Step)
+# We copy the 'shared' folder from the root context into /app/shared_lib
+COPY ./shared /app/shared_lib
+
+# Add /app to python path so we can do "from shared_lib..."
+ENV PYTHONPATH="${PYTHONPATH}:/app"
+
+# Copy the rest of the engine
+COPY ./redtape-engine .
+COPY ./serviceAccountKey.json /app/serviceAccountKey.json
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
